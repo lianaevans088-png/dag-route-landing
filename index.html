@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAG.Route — безопасные маршруты по Дагестану</title>
+  <meta name="description" content="DAG.Route — умный конструктор безопасных маршрутов по Дагестану: водитель, гид, жилье и локальные впечатления в одном сервисе." />
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --bg-soft: #121821;
+      --card: #171f2b;
+      --card-2: #101722;
+      --text: #f6f4ee;
+      --muted: #b8c0cc;
+      --accent: #f4a340;
+      --accent-2: #35c49f;
+      --danger: #ff6b6b;
+      --line: rgba(255,255,255,0.1);
+      --shadow: 0 24px 80px rgba(0,0,0,0.36);
+      --radius: 24px;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(244,163,64,0.18), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(53,196,159,0.14), transparent 30%),
+        linear-gradient(180deg, #0b0f14 0%, #0e141d 48%, #0b0f14 100%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    .container {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      background: rgba(11,15,20,0.76);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-size: 22px;
+    }
+
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), #ffcf78 48%, var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #0b0f14;
+      font-weight: 900;
+      box-shadow: 0 12px 40px rgba(244,163,64,0.28);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #ffcd72);
+      color: #12100b;
+      box-shadow: 0 18px 50px rgba(244,163,64,0.25);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, var(--accent-2), #8ef1d8);
+      color: #07120f;
+      box-shadow: 0 18px 50px rgba(53,196,159,0.18);
+    }
+
+    .hero {
+      padding: 80px 0 56px;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border: 1px solid rgba(244,163,64,0.34);
+      color: #ffd18b;
+      background: rgba(244,163,64,0.08);
+      border-radius: 999px;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .badge span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 20px var(--accent-2);
+    }
+
+    h1 {
+      margin: 0 0 22px;
+      font-size: clamp(42px, 7vw, 78px);
+      line-height: 0.96;
+      letter-spacing: -0.075em;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: clamp(18px, 2.2vw, 22px);
+      max-width: 680px;
+      margin: 0 0 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .hero-points {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .point {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.045);
+      border-radius: 999px;
+    }
+
+    .hero-card {
+      position: relative;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)),
+        var(--card);
+      border-radius: 34px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .visual {
+      min-height: 520px;
+      border-radius: 26px;
+      overflow: hidden;
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.1), rgba(0,0,0,0.68)),
+        url('https://images.unsplash.com/photo-1605649487212-47bdab064df7?auto=format&fit=crop&w=1400&q=80');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .route-widget {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(9,13,18,0.82);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .route-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .route-title { font-weight: 800; font-size: 18px; }
+    .route-price { color: #ffcf78; font-weight: 800; }
+
+    .route-steps {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .route-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      flex: 0 0 auto;
+    }
+
+    .floating-card {
+      position: absolute;
+      top: 28px;
+      right: -20px;
+      width: 220px;
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.10);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.34);
+    }
+
+    .floating-card strong { display: block; font-size: 28px; line-height: 1; }
+    .floating-card span { color: var(--muted); font-size: 13px; }
+
+    section { padding: 76px 0; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 26px;
+      margin-bottom: 34px;
+    }
+
+    .kicker {
+      color: var(--accent);
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(32px, 4.5vw, 54px);
+      line-height: 1;
+      letter-spacing: -0.055em;
+      max-width: 780px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      max-width: 420px;
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      min-height: 210px;
+      box-shadow: 0 16px 44px rgba(0,0,0,0.18);
+    }
+
+    .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      background: rgba(244,163,64,0.12);
+      color: #ffcf78;
+      font-size: 22px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .card p { margin: 0; color: var(--muted); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      counter-reset: steps;
+    }
+
+    .step {
+      position: relative;
+      padding: 24px;
+      border-radius: var(--radius);
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      counter-increment: steps;
+      min-height: 220px;
+    }
+
+    .step::before {
+      content: counter(steps, decimal-leading-zero);
+      display: inline-flex;
+      width: 46px;
+      height: 46px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: rgba(53,196,159,0.12);
+      color: #89f0d8;
+      font-weight: 900;
+      margin-bottom: 26px;
+    }
+
+    .step h3 { margin: 0 0 10px; font-size: 20px; }
+    .step p { margin: 0; color: var(--muted); }
+
+    .routes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .route-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      min-height: 340px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+
+    .route-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.05), rgba(0,0,0,0.86));
+      z-index: 1;
+    }
+
+    .route-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.04);
+      transition: transform .5s ease;
+    }
+
+    .route-card:hover .route-bg { transform: scale(1.12); }
+
+    .route-content {
+      position: absolute;
+      z-index: 2;
+      left: 22px;
+      right: 22px;
+      bottom: 22px;
+    }
+
+    .tag {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .route-content h3 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+    }
+
+    .route-content p { margin: 0 0 14px; color: #d9dde4; }
+
+    .route-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: #ffcf78;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: .95fr 1.05fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .panel {
+      padding: 32px;
+      border-radius: 32px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .check-list {
+      display: grid;
+      gap: 14px;
+      margin: 22px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .check-list li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      color: var(--muted);
+    }
+
+    .check-list li::before {
+      content: "✓";
+      width: 24px;
+      height: 24px;
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: rgba(53,196,159,0.14);
+      color: #8ef1d8;
+      font-weight: 900;
+    }
+
+    .form-wrap {
+      background: rgba(255,255,255,0.055);
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      padding: 28px;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      gap: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 14px 15px;
+      background: rgba(8,12,17,0.72);
+      color: var(--text);
+      outline: none;
+      font: inherit;
+    }
+
+    textarea { min-height: 108px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus { border-color: rgba(244,163,64,0.72); }
+
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .trust-item {
+      padding: 20px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.045);
+    }
+
+    .trust-item strong {
+      display: block;
+      font-size: 30px;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      margin-bottom: 8px;
+      color: #ffcf78;
+    }
+
+    .trust-item span { color: var(--muted); font-size: 14px; }
+
+    .faq {
+      display: grid;
+      gap: 12px;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.045);
+      border-radius: 20px;
+      padding: 18px 20px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+    details p { color: var(--muted); margin: 12px 0 0; }
+
+    .cta {
+      padding: 80px 0;
+    }
+
+    .cta-box {
+      border-radius: 38px;
+      padding: 46px;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(244,163,64,0.25), transparent 30%),
+        radial-gradient(circle at 90% 40%, rgba(53,196,159,0.22), transparent 30%),
+        linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.035));
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .cta-box h2 { margin: 0 auto 18px; }
+    .cta-box p { color: var(--muted); max-width: 760px; margin: 0 auto 26px; font-size: 18px; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 34px 0;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .mobile-menu { display: none; }
+
+    @media (max-width: 980px) {
+      .nav-links { display: none; }
+      .hero-grid, .split { grid-template-columns: 1fr; }
+      .floating-card { right: 18px; }
+      .grid-3, .routes { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .trust-grid { grid-template-columns: 1fr 1fr; }
+      .section-head { display: block; }
+      .section-desc { margin-top: 16px; }
+    }
+
+    @media (max-width: 640px) {
+      .container { width: min(100% - 22px, var(--max)); }
+      .hero { padding-top: 44px; }
+      .nav-inner { height: 68px; }
+      .logo { font-size: 19px; }
+      .visual { min-height: 480px; }
+      .grid-3, .routes, .steps, .trust-grid, .field-grid { grid-template-columns: 1fr; }
+      .hero-actions .btn { width: 100%; }
+      .card, .panel, .form-wrap { padding: 22px; }
+      .cta-box { padding: 30px 20px; }
+      section { padding: 54px 0; }
+      .floating-card { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="logo" aria-label="DAG.Route">
+        <span class="logo-mark">D</span>
+        <span>DAG.Route</span>
+      </a>
+      <div class="nav-links">
+        <a href="#how">Как работает</a>
+        <a href="#routes">Маршруты</a>
+        <a href="#trust">Безопасность</a>
+        <a href="#partners">Партнерам</a>
+        <a href="#request">Заявка</a>
+      </div>
+      <a class="btn btn-primary" href="#request">Собрать маршрут</a>
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge"><span></span> TravelTech-платформа для доверенного туризма</div>
+          <h1>Дагестан без хаоса: маршрут, водитель, гид и жилье в одном сервисе</h1>
+          <p class="lead">DAG.Route собирает безопасный маршрут по Дагестану под ваши даты, бюджет и интересы. Проверенные водители, гиды, гостевые дома и локальные впечатления — с поддержкой на каждом этапе поездки.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#request">Собрать маршрут за 3 минуты</a>
+            <a class="btn btn-secondary" href="#routes">Посмотреть маршруты</a>
+          </div>
+          <div class="hero-points">
+            <span class="point">AI-подбор маршрута</span>
+            <span class="point">Проверенные партнеры</span>
+            <span class="point">Фиксированная логистика</span>
+            <span class="point">Сопровождение поездки</span>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="visual" role="img" aria-label="Горный маршрут по Дагестану">
+            <div class="floating-card">
+              <strong>5–30 мин</strong>
+              <span>на первичный расчет маршрута и стоимости</span>
+            </div>
+            <div class="route-widget">
+              <div class="route-top">
+                <div>
+                  <div class="route-title">Маршрут на 3 дня</div>
+                  <div style="color: var(--muted); font-size: 14px;">Сулакский каньон → Гуниб → Дербент</div>
+                </div>
+                <div class="route-price">от 24 900 ₽</div>
+              </div>
+              <div class="route-steps">
+                <div class="route-step"><span class="dot"></span> Водитель с проверенным авто</div>
+                <div class="route-step"><span class="dot"></span> Гид по ключевым точкам</div>
+                <div class="route-step"><span class="dot"></span> Гостевой дом и локальный ужин</div>
+                <div class="route-step"><span class="dot"></span> Поддержка координатора в поездке</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Проблема</div>
+            <h2>Туристу нужен не список мест, а понятная и безопасная поездка</h2>
+          </div>
+          <p class="section-desc">В Дагестане много сильных локаций, но туристу сложно быстро проверить водителя, гида, жилье, расстояния, цены и реальную сложность маршрута.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="icon">🧭</div>
+            <h3>Сложная логистика</h3>
+            <p>Горы, расстояния, сезонность и разное качество дорог требуют не случайного маршрута, а продуманного плана.</p>
+          </div>
+          <div class="card">
+            <div class="icon">🤝</div>
+            <h3>Дефицит доверия</h3>
+            <p>Много предложений в чатах и соцсетях, но туристу сложно понять, кто реально надежен и безопасен.</p>
+          </div>
+          <div class="card">
+            <div class="icon">🏔️</div>
+            <h3>Локальные места не видны</h3>
+            <p>Гостевые дома, ремесленники и семейные впечатления часто не имеют нормальной цифровой упаковки.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Как работает</div>
+            <h2>От запроса до готового маршрута — за несколько шагов</h2>
+          </div>
+          <p class="section-desc">На старте сервис работает как Telegram/Web MVP с AI-конструктором и ручной проверкой менеджера.</p>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h3>Вы отвечаете на вопросы</h3>
+            <p>Даты, состав группы, бюджет, интересы, комфорт, наличие детей и желаемый темп поездки.</p>
+          </div>
+          <div class="step">
+            <h3>AI собирает маршрут</h3>
+            <p>Сервис предлагает оптимальный план: локации, время в пути, сложность и примерную стоимость.</p>
+          </div>
+          <div class="step">
+            <h3>Менеджер проверяет детали</h3>
+            <p>Мы уточняем доступность водителя, гида, жилья и локальных впечатлений.</p>
+          </div>
+          <div class="step">
+            <h3>Вы едете спокойно</h3>
+            <p>Получаете маршрут, контакты, инструкции, поддержку координатора и возможность оставить отзыв.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="routes">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Маршруты</div>
+            <h2>Первые направления для запуска</h2>
+          </div>
+          <p class="section-desc">Стартуем с самых понятных и продаваемых маршрутов, где можно обеспечить качество и безопасность.</p>
+        </div>
+
+        <div class="routes">
+          <article class="route-card">
+            <div class="route-bg" style="background-image: url('https://images.unsplash.com/photo-1587502536575-6dfba0a6e017?auto=format&fit=crop&w=1200&q=80');"></div>
+            <div class="route-content">
+              <span class="tag">1 день · для первого визита</span>
+              <h3>Сулакский каньон и Сарыкум</h3>
+              <p>Классика Дагестана: каньон, смотровые, бархан, обед и комфортный трансфер.</p>
+              <div class="route-meta"><span>от 7 900 ₽</span><span>легкий</span></div>
+            </div>
+          </article>
+
+          <article class="route-card">
+            <div class="route-bg" style="background-image: url('https://images.unsplash.com/photo-1577086664693-894d8405334a?auto=format&fit=crop&w=1200&q=80');"></div>
+            <div class="route-content">
+              <span class="tag">1–2 дня · история</span>
+              <h3>Дербент: крепость, море и старый город</h3>
+              <p>Маршрут для семей, пар и гостей, которым важны культура, история и комфорт.</p>
+              <div class="route-meta"><span>от 9 900 ₽</span><span>легкий</span></div>
+            </div>
+          </article>
+
+          <article class="route-card">
+            <div class="route-bg" style="background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80');"></div>
+            <div class="route-content">
+              <span class="tag">2 дня · горы</span>
+              <h3>Гуниб, Чох и Гамсутль</h3>
+              <p>Горный маршрут с ночевкой, красивыми видами, локальной кухней и сопровождением.</p>
+              <div class="route-meta"><span>от 18 900 ₽</span><span>средний</span></div>
+            </div>
+          </article>
+
+          <article class="route-card">
+            <div class="route-bg" style="background-image: url('https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1200&q=80');"></div>
+            <div class="route-content">
+              <span class="tag">1 день · культура</span>
+              <h3>Кубачи: ремесла и серебро</h3>
+              <p>Поездка к мастерам, истории ремесла, мастер-классы и возможность купить изделия напрямую.</p>
+              <div class="route-meta"><span>от 12 900 ₽</span><span>средний</span></div>
+            </div>
+          </article>
+
+          <article class="route-card">
+            <div class="route-bg" style="background-image: url('https://images.unsplash.com/photo-1551218808-94e220e084d2?auto=format&fit=crop&w=1200&q=80');"></div>
+            <div class="route-content">
+              <span class="tag">полдня · гастро</span>
+              <h3>Гастро-день в Дагестане</h3>
+              <p>Национальная кухня, семейный ужин, мастер-класс и локальные продукты.</p>
+              <div class="route-meta"><span>от 4 900 ₽</span><span>легкий</span></div>
+            </div>
+          </article>
+
+          <article class="route-card">
+            <div class="route-bg" style="background-image: url('https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80');"></div>
+            <div class="route-content">
+              <span class="tag">3 дня · комфорт</span>
+              <h3>Женский безопасный маршрут</h3>
+              <p>Проверенный водитель, спокойный темп, красивые локации, фото-точки и поддержка координатора.</p>
+              <div class="route-meta"><span>от 24 900 ₽</span><span>легкий</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="trust">
+      <div class="container split">
+        <div class="panel">
+          <div class="kicker">Доверие и безопасность</div>
+          <h2>Проверяем не только маршрут, но и людей на маршруте</h2>
+          <p class="section-desc" style="margin-top: 18px;">DAG.Route строится вокруг доверенной партнерской сети: водители, гиды, гостевые дома, локальные хозяева и операторы впечатлений проходят базовую проверку.</p>
+          <ul class="check-list">
+            <li>Проверка документов, авто, опыта и отзывов.</li>
+            <li>Фиксация цены и условий до поездки.</li>
+            <li>Маршруты с понятной сложностью: легкий, средний, сложный.</li>
+            <li>Контакты координатора и инструкции для туриста.</li>
+            <li>Отзывы после поездки и исключение слабых партнеров.</li>
+          </ul>
+        </div>
+
+        <div class="trust-grid">
+          <div class="trust-item"><strong>30+</strong><span>партнеров в первой пилотной базе</span></div>
+          <div class="trust-item"><strong>5</strong><span>маршрутов для MVP-запуска</span></div>
+          <div class="trust-item"><strong>24/7</strong><span>поддержка в активные дни поездки</span></div>
+          <div class="trust-item"><strong>AI</strong><span>персональный подбор маршрута</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="partners">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Партнерам</div>
+            <h2>Подключаем местный бизнес к туристическому потоку</h2>
+          </div>
+          <p class="section-desc">Платформа нужна не только туристу. Она помогает водителям, гидам, гостевым домам и мастерам получать заявки и улучшать цифровую упаковку.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="icon">🚙</div>
+            <h3>Водителям</h3>
+            <p>Заявки на трансферы и маршруты, фиксированные условия, календарь занятости и рейтинг.</p>
+          </div>
+          <div class="card">
+            <div class="icon">🎙️</div>
+            <h3>Гидам</h3>
+            <p>Цифровой профиль, поток туристов, отзывы, упаковка экскурсий и готовые маршруты.</p>
+          </div>
+          <div class="card">
+            <div class="icon">🏡</div>
+            <h3>Гостевым домам</h3>
+            <p>Бронирования, карточка объекта, фото-стандарты, описания и участие в пакетных маршрутах.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="request">
+      <div class="container split">
+        <div>
+          <div class="kicker">Заявка</div>
+          <h2>Соберите первый маршрут по Дагестану</h2>
+          <p class="section-desc" style="margin-top: 18px;">Заполните форму — и мы подготовим маршрут с примерной стоимостью, логистикой и вариантами партнеров. Для настоящего запуска эту форму можно подключить к Telegram, Bitrix24, amoCRM или Google Sheets.</p>
+          <ul class="check-list">
+            <li>Подбор под даты, бюджет и состав группы.</li>
+            <li>Можно выбрать только водителя, только маршрут или полный пакет.</li>
+            <li>Первые предложения можно обрабатывать вручную через менеджера.</li>
+          </ul>
+        </div>
+
+        <div class="form-wrap">
+          <form id="leadForm">
+            <div class="field-grid">
+              <label>Имя
+                <input required name="name" placeholder="Например, Анна" />
+              </label>
+              <label>Телефон / Telegram
+                <input required name="contact" placeholder="+7... или @username" />
+              </label>
+            </div>
+
+            <div class="field-grid">
+              <label>Когда планируете поездку?
+                <input name="date" placeholder="Май, июнь, конкретные даты" />
+              </label>
+              <label>Количество человек
+                <select name="people">
+                  <option>1 человек</option>
+                  <option>2 человека</option>
+                  <option>3–4 человека</option>
+                  <option>5–8 человек</option>
+                  <option>Группа 9+ человек</option>
+                </select>
+              </label>
+            </div>
+
+            <label>Что нужно?
+              <select name="need">
+                <option>Маршрут + водитель + гид + жилье</option>
+                <option>Только водитель и маршрут</option>
+                <option>Только гид / экскурсия</option>
+                <option>Гостевые дома и локальные впечатления</option>
+                <option>Пока хочу консультацию</option>
+              </select>
+            </label>
+
+            <label>Интересы
+              <textarea name="message" placeholder="Например: 3 дня, семья с ребенком, без экстремальных маршрутов, хотим Сулакский каньон и Дербент"></textarea>
+            </label>
+
+            <button class="btn btn-primary" type="submit">Получить маршрут</button>
+            <p id="formStatus" style="display:none; color:#8ef1d8; margin: 4px 0 0;">Заявка сохранена в демо-режиме. Подключите форму к CRM или Telegram-боту.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">FAQ</div>
+            <h2>Коротко о сервисе</h2>
+          </div>
+        </div>
+
+        <div class="faq">
+          <details open>
+            <summary>Это турагентство или агрегатор?</summary>
+            <p>На MVP-этапе DAG.Route работает как цифровой агрегатор и сервис подбора маршрутов. Для пакетных туров можно подключать официальных туроператоров-партнеров.</p>
+          </details>
+          <details>
+            <summary>Можно ли использовать без мобильного приложения?</summary>
+            <p>Да. Первая версия может работать через лендинг, Telegram-бота, CRM и ручную поддержку менеджера.</p>
+          </details>
+          <details>
+            <summary>Как проверяются партнеры?</summary>
+            <p>Через документы, отзывы, фото, опыт, условия работы, тестовые заявки и обратную связь туристов после поездки.</p>
+          </details>
+          <details>
+            <summary>Как зарабатывает платформа?</summary>
+            <p>Комиссия с бронирований, сервисный сбор за подбор маршрута, подписка для партнеров, платная упаковка и B2B/B2G-аналитика.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="container">
+        <div class="cta-box">
+          <h2>Запустите доверенный туризм Дагестана в цифровом формате</h2>
+          <p>DAG.Route можно стартовать как MVP за 60–90 дней: 5 маршрутов, 30–50 партнеров, Telegram-бот, CRM, AI-конструктор маршрутов и ручная операционная команда.</p>
+          <a class="btn btn-green" href="#request">Начать с MVP</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 DAG.Route. TravelTech-платформа доверенного туризма.</div>
+      <div class="footer-links">
+        <a href="#request">Заявка</a>
+        <a href="#partners">Партнерам</a>
+        <a href="mailto:hello@dagroute.ru">hello@dagroute.ru</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const form = document.getElementById('leadForm');
+    const status = document.getElementById('formStatus');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      console.log('DAG.Route demo lead:', data);
+
+      status.style.display = 'block';
+      form.reset();
+    });
+  </script>
+</body>
+</html>
